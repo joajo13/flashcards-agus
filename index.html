@@ -179,6 +179,13 @@
     opacity: 0.4;
   }
 
+  /* === SINGLE BACK === */
+  #back-single {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
   .back-impuesto {
     font-size: 0.7rem;
     letter-spacing: 0.35em;
@@ -214,6 +221,59 @@
     opacity: 0.5;
   }
 
+  /* === DUAL BACK === */
+  #back-dual {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 0.1rem;
+  }
+
+  .dual-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.6rem 1rem;
+    border-radius: 3px;
+    width: 90%;
+  }
+
+  .dual-block.drei-block {
+    background: rgba(139, 58, 31, 0.12);
+    border: 1px solid rgba(139, 58, 31, 0.25);
+  }
+
+  .dual-block.iibb-block {
+    background: rgba(26, 58, 92, 0.12);
+    border: 1px solid rgba(26, 58, 92, 0.25);
+  }
+
+  .dual-tax-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .dual-cat-name {
+    font-family: 'Bodoni Moda', serif;
+    font-weight: 700;
+    font-size: clamp(1rem, 3.2vw, 1.45rem);
+    font-style: italic;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .dual-divider {
+    font-size: 0.8rem;
+    opacity: 0.3;
+    letter-spacing: 0.4em;
+    margin: 0.3rem 0;
+  }
+
+  /* === CONTROLS === */
   .controls {
     display: flex;
     gap: 0.75rem;
@@ -320,7 +380,7 @@
   <div class="header-sub">DREI · Ingresos Brutos</div>
 </header>
 
-<div class="counter" id="counter">01 / 110</div>
+<div class="counter" id="counter">01 / —</div>
 
 <div class="progress-bar">
   <div class="progress-fill" id="progress"></div>
@@ -342,10 +402,28 @@
       <div class="grain"></div>
       <div class="corner-mark" id="back-corner-left" style="top: 1.25rem; left: 1.25rem;">Categoría</div>
       <div class="corner-mark" id="back-corner-right" style="top: 1.25rem; right: 1.25rem;">DREI</div>
-      <div class="back-star">✦</div>
-      <div class="back-impuesto" id="back-impuesto">DREI</div>
-      <div class="back-categoria" id="back-categoria">Categoría</div>
-      <div class="back-star">✦</div>
+
+      <!-- Layout para tarjetas de un solo impuesto -->
+      <div id="back-single">
+        <div class="back-star">✦</div>
+        <div class="back-impuesto" id="back-impuesto">DREI</div>
+        <div class="back-categoria" id="back-categoria">Categoría</div>
+        <div class="back-star">✦</div>
+      </div>
+
+      <!-- Layout para tarjetas que aparecen en ambos impuestos -->
+      <div id="back-dual">
+        <div class="dual-block drei-block">
+          <div class="dual-tax-label">DREI</div>
+          <div class="dual-cat-name" id="dual-drei-cat">Categoría</div>
+        </div>
+        <div class="dual-divider">· · ·</div>
+        <div class="dual-block iibb-block">
+          <div class="dual-tax-label">Ingresos Brutos</div>
+          <div class="dual-cat-name" id="dual-iibb-cat">Categoría</div>
+        </div>
+      </div>
+
       <div class="back-label" id="back-label">Etiqueta</div>
     </div>
   </div>
@@ -360,7 +438,7 @@
 <div class="meta-row">
   <button class="link-btn" id="btn-shuffle">↻ Reordenar</button>
   <span>·</span>
-  <span id="total-count">110 tarjetas</span>
+  <span id="total-count">— tarjetas</span>
 </div>
 
 <details>
@@ -370,13 +448,14 @@
 
 <script>
 const CARDS = [
+
+  // ── DREI · Deducciones ──────────────────────────────────────────────────────
   { item: "Descuentos y bonificaciones acordadas a los compradores y devoluciones efectuadas por estos", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Importes abonados al personal en concepto de laudo (constan en ticket o factura)", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Importes facturados por envases con cargo de retorno y fletes a cargo del comprador", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Débito fiscal total en concepto de IVA del período liquidado (contribuyentes inscriptos)", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Impuestos nacionales y provinciales que inciden directamente sobre el precio de venta", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Venta de bienes usados aceptados como parte de pago de unidades nuevas", impuesto: "DREI", categoria: "Deducciones" },
-  { item: "Reintegros de capital en depósitos, locaciones, préstamos, créditos, descuentos y adelantos", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Contraprestaciones de comisionistas, bancos, financieras y consignatarios por intermediación (parte de terceros)", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Sumas que abonan a medios de difusión por actividades publicitarias", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Ingresos provenientes de exportaciones (venta directa de bienes o servicios al exterior)", impuesto: "DREI", categoria: "Deducciones" },
@@ -387,38 +466,28 @@ const CARDS = [
   { item: "Retribución de cooperativas de trabajo a asociados por prestación personal y directa", impuesto: "DREI", categoria: "Deducciones" },
   { item: "Operaciones sobre títulos, letras, bonos y obligaciones emitidos por Nación, Provincias o Municipios", impuesto: "DREI", categoria: "Deducciones" },
 
-  { item: "Comercialización de tabaco, cigarrillos, cigarros y fósforos (diferencia entre compra y venta)", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercialización de billetes de lotería, pronósticos deportivos y sistemas oficiales de apuestas", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
-  { item: "Compraventa de divisas", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercialización mayorista de especialidades medicinales de aplicación humana", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
+  // ── DREI · Bases Imponibles Especiales ─────────────────────────────────────
   { item: "Comercialización de productos agrícola-ganaderos por cuenta propia de acopiadores", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
   { item: "Comercialización de productos agrícolas por entidades cooperativas (Art. 81 bis)", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
   { item: "Entidades financieras Ley 21.526 (diferencia entre haber de cuentas de resultado e intereses pasivos)", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
   { item: "Casinos y Bingos (diferencia entre ingresos totales y egresos por conversión de fichas)", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
-  { item: "Concesionarios o agentes oficiales de automotores nuevos 0km (mínimo 15% del valor de compra)", impuesto: "DREI", categoria: "Bases Imponibles Especiales" },
 
-  { item: "Estado Nacional, Provincial y Municipal (sin actividad comercial o industrial)", impuesto: "DREI", categoria: "Exenciones" },
+  // ── DREI · Exenciones ───────────────────────────────────────────────────────
   { item: "Cultos y congregaciones religiosas por sus actividades autorizadas", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Asilos y entidades de beneficencia pública reconocidas por la Municipalidad", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Cooperadoras educacionales, policiales y de hospitales", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Asociaciones civiles (sociales, culturales, científicas, deportivas, vecinales, gremiales)", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Instituciones mutualistas legalmente inscriptas", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Cooperativas de Trabajo Asociado por contrataciones con la Municipalidad de Rosario", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Kioscos destinados exclusivamente a la venta de diarios, periódicos, revistas y libros", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Lisiados, ancianos e incapacitados físicos que atienden kioscos de golosinas o cigarrillos", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Servicio Público de la Vivienda Municipal e Instituto Municipal de Previsión Social", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Emisoras de radiotelefonía y televisión", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Impresión, edición, distribución y venta de diarios, periódicos y revistas", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Profesionales egresados de carreras universitarias en ejercicio liberal", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Establecimientos educacionales privados incorporados a planes oficiales", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Institutos de enseñanza no gratuitos con función cultural o social (con becas)", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Emisoras de televisión por cable", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Laboratorios de Especialidades Medicinales (L.E.M) Sociedad del Estado", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Calesitas que no formen parte de un parque de diversiones", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Salas de Teatro Independiente (Ley Nacional 24.800)", impuesto: "DREI", categoria: "Exenciones" },
   { item: "Personas travestis, transexuales o transgénero que atienden kioscos de golosinas o cigarrillos", impuesto: "DREI", categoria: "Exenciones" },
-  { item: "Operaciones sobre títulos, letras, bonos y obligaciones emitidos por el Estado", impuesto: "DREI", categoria: "Exenciones" },
 
+  // ── IIBB · Ingresos No Gravados ─────────────────────────────────────────────
   { item: "Trabajo personal en relación de dependencia, cargos públicos, jubilaciones y pasividades", impuesto: "Ingresos Brutos", categoria: "Ingresos No Gravados" },
   { item: "Transporte internacional de pasajeros o cargas con acuerdos de doble imposición", impuesto: "Ingresos Brutos", categoria: "Ingresos No Gravados" },
   { item: "Exportaciones de bienes (excepto mineras, hidrocarburíferas y servicios complementarios)", impuesto: "Ingresos Brutos", categoria: "Ingresos No Gravados" },
@@ -427,46 +496,37 @@ const CARDS = [
   { item: "Reintegros o reembolsos a exportadores por legislación nacional", impuesto: "Ingresos Brutos", categoria: "Ingresos No Gravados" },
   { item: "Aportes a UTE, ACE, Consorcios y formas asociativas sin personería jurídica", impuesto: "Ingresos Brutos", categoria: "Ingresos No Gravados" },
 
+  // ── IIBB · Ingresos No Computables ─────────────────────────────────────────
   { item: "Impuesto Provincial al Consumo de Gas, Impuestos Internos e IVA débito fiscal", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Impuesto Fondo Nacional de Autopista, Tecnológico del Tabaco y de los Combustibles", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Impuesto Fondo Nacional de Energía Eléctrica y Chocón Cerro Colorado", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Impuesto sobre Combustibles Líquidos y Gas Natural (Ley 23.966)", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
-  { item: "Reintegros de capital en depósitos, préstamos, créditos, descuentos y adelantos", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Reintegros a comisionistas, consignatarios y mandatarios por gastos de terceros con comprobantes", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Importes del productor asociado por entrega de producción agrícola a cooperativas", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Importes de cooperativas de grado inferior por entrega de productos agrícolas a las de grado superior", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
   { item: "Importes a otras entidades prestatarias de servicios públicos en cooperativas (excepto transporte y comunicaciones)", impuesto: "Ingresos Brutos", categoria: "Ingresos No Computables" },
 
+  // ── IIBB · Bases Imponibles Especiales ─────────────────────────────────────
   { item: "Comercialización mayorista de combustibles líquidos", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercialización de billetes de lotería, quiniela, pronósticos deportivos y juegos de azar autorizados", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercialización mayorista y minorista de tabaco, cigarros y cigarrillos", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
-  { item: "Operaciones de compra-venta de divisas", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
   { item: "Servicios turísticos por empresas de viajes y turismo (como intermediarios o comisionistas)", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
   { item: "Comercialización de granos, cereales, oleaginosas y legumbres secas recibidas como pago en especie", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercio al por mayor de medicamentos", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
-  { item: "Comercialización de automotores 0km de uso comercial o rural por concesionarios", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
   { item: "Comercialización de automotores usados de uso comercial o rural por concesionarios", impuesto: "Ingresos Brutos", categoria: "Bases Imponibles Especiales" },
 
+  // ── IIBB · Deducciones ──────────────────────────────────────────────────────
   { item: "Devoluciones, bonificaciones y descuentos por época de pago o volumen de ventas", impuesto: "Ingresos Brutos", categoria: "Deducciones" },
   { item: "Envases y mercaderías devueltas en actos de retroventa o retrocesión", impuesto: "Ingresos Brutos", categoria: "Deducciones" },
   { item: "Créditos incobrables producidos en el período fiscal (con índices justificativos)", impuesto: "Ingresos Brutos", categoria: "Deducciones" },
 
-  { item: "Estado Nacional, Provincial, Municipios y Comunas (sin actividad onerosa)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
+  // ── IIBB · Exenciones ───────────────────────────────────────────────────────
   { item: "Asociaciones de beneficencia, bien público, educativas, científicas, artísticas y religiosas", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Bolsas de comercio, mercados de valores y mercados a término", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Representaciones diplomáticas y consulares (Ley 13.238)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Asociaciones mutuales (con excepciones de aseguradoras, ayuda económica y proveeduría)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Establecimientos educacionales privados, jardines maternales y de infantes habilitados", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Partidos políticos reconocidos legalmente", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Obras sociales constituidas conforme a las leyes 23.660 y 24.741", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Fideicomisos con fondos públicos provinciales o municipales destinados a interés público", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Cooperativas de trabajo y empresas recuperadas (actividades previstas en estatuto)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Empresas estatales que proveen agua potable y desagües cloacales en Santa Fe", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Ventas de bienes de uso", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Reorganización de empresas conforme al Art. 217", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Operaciones directas sobre títulos, letras, bonos y obligaciones del Estado", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Edición de libros, diarios, periódicos y revistas (incluida distribución y venta)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Emisoras de radiodifusión, televisión abierta y canales de cable con programación local", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Producción primaria con explotación ubicada en la provincia de Santa Fe", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Socios o accionistas de cooperativas de trabajo por servicios prestados", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Intereses y ajustes por corrección monetaria de cajas de ahorro y plazos fijos", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
@@ -474,7 +534,6 @@ const CARDS = [
   { item: "Venta al consumidor de pan común y leche fluida o en polvo sin aditivos", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Intereses y actualizaciones de cuentas, dividendos, honorarios y sueldos de socios y directores", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Servicio de taxis con habilitación, explotado en forma directa por su propietario y vehículo único", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Profesiones liberales no organizadas bajo la forma de empresa", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Microemprendimientos económicos solidarios con recursos de entidades de bien público (5 años)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Intercambio de combustibles líquidos y gas natural entre refinadores", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Ventas de bienes de capital nuevos y de producción nacional (Decreto 937/93)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
@@ -494,21 +553,64 @@ const CARDS = [
   { item: "Servicios de salud de Cooperativas como entidades de medicina prepaga (Ley 26.682)", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Servicios educativos y de promoción cooperativa prestados por cooperativas en la Provincia", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
   { item: "Intereses y ajustes de créditos hipotecarios a personas humanas para vivienda única familiar", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
-  { item: "Comercialización de lubricantes y combustibles de cooperativas a asociados para uso productivo agropecuario", impuesto: "Ingresos Brutos", categoria: "Exenciones" }
+  { item: "Comercialización de lubricantes y combustibles de cooperativas a asociados para uso productivo agropecuario", impuesto: "Ingresos Brutos", categoria: "Exenciones" },
+
+  // ── DUALES · aparecen en DREI e IIBB ───────────────────────────────────────
+  { item: "Reintegros de capital en depósitos, préstamos, créditos, descuentos y adelantos",
+    dual: true, drei: "Deducciones", iibb: "Ingresos No Computables" },
+
+  { item: "Comercialización de tabaco, cigarrillos y cigarros",
+    dual: true, drei: "Bases Imponibles Especiales", iibb: "Bases Imponibles Especiales" },
+
+  { item: "Comercialización de billetes de lotería, pronósticos deportivos y juegos de azar autorizados",
+    dual: true, drei: "Bases Imponibles Especiales", iibb: "Bases Imponibles Especiales" },
+
+  { item: "Compraventa de divisas",
+    dual: true, drei: "Bases Imponibles Especiales", iibb: "Bases Imponibles Especiales" },
+
+  { item: "Comercialización mayorista de especialidades medicinales de aplicación humana",
+    dual: true, drei: "Bases Imponibles Especiales", iibb: "Bases Imponibles Especiales" },
+
+  { item: "Comercialización de automotores 0km por concesionarios",
+    dual: true, drei: "Bases Imponibles Especiales", iibb: "Bases Imponibles Especiales" },
+
+  { item: "Estado Nacional, Provincial, Municipal y Comunas (sin actividad comercial u onerosa)",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Establecimientos educacionales privados habilitados e incorporados a planes oficiales",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Instituciones mutualistas / asociaciones mutuales legalmente inscriptas",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Emisoras de radiodifusión, radiotelefonía y televisión (abierta y cable local)",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Impresión, edición, distribución y venta de diarios, periódicos, revistas y libros",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Profesionales liberales en ejercicio individual no organizados bajo forma de empresa",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Cooperativas de trabajo por actividades propias (y empresas recuperadas en IIBB)",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
+
+  { item: "Operaciones sobre títulos, letras, bonos y obligaciones emitidos por el Estado",
+    dual: true, drei: "Exenciones", iibb: "Exenciones" },
 ];
 
 const COLORS = {
   "DREI": {
-    "Deducciones": { bg: "#f4e4c1", accent: "#8b3a1f", label: "Deducciones DREI" },
+    "Deducciones":              { bg: "#f4e4c1", accent: "#8b3a1f", label: "Deducciones DREI" },
     "Bases Imponibles Especiales": { bg: "#e8d5b7", accent: "#5c2e0e", label: "Bases Imponibles DREI" },
-    "Exenciones": { bg: "#d4c4a8", accent: "#3d1f08", label: "Exenciones DREI" }
+    "Exenciones":               { bg: "#d4c4a8", accent: "#3d1f08", label: "Exenciones DREI" }
   },
   "Ingresos Brutos": {
-    "Ingresos No Gravados": { bg: "#c8d5e3", accent: "#1a3a5c", label: "No Gravados IIBB" },
-    "Ingresos No Computables": { bg: "#b8c8db", accent: "#0f2845", label: "No Computables IIBB" },
+    "Ingresos No Gravados":     { bg: "#c8d5e3", accent: "#1a3a5c", label: "No Gravados IIBB" },
+    "Ingresos No Computables":  { bg: "#b8c8db", accent: "#0f2845", label: "No Computables IIBB" },
     "Bases Imponibles Especiales": { bg: "#a8bbd2", accent: "#08203a", label: "Bases Imponibles IIBB" },
-    "Deducciones": { bg: "#98aec9", accent: "#051830", label: "Deducciones IIBB" },
-    "Exenciones": { bg: "#88a1c0", accent: "#031024", label: "Exenciones IIBB" }
+    "Deducciones":              { bg: "#98aec9", accent: "#051830", label: "Deducciones IIBB" },
+    "Exenciones":               { bg: "#88a1c0", accent: "#031024", label: "Exenciones IIBB" }
   }
 };
 
@@ -526,45 +628,69 @@ let index = 0;
 let flipped = false;
 
 const els = {
-  counter: document.getElementById('counter'),
-  progress: document.getElementById('progress'),
-  cardInner: document.getElementById('card-inner'),
+  counter:       document.getElementById('counter'),
+  progress:      document.getElementById('progress'),
+  cardInner:     document.getElementById('card-inner'),
   cardContainer: document.getElementById('card-container'),
-  cardNumber: document.getElementById('card-number'),
-  itemText: document.getElementById('item-text'),
-  cardBack: document.getElementById('card-back'),
-  backImpuesto: document.getElementById('back-impuesto'),
+  cardNumber:    document.getElementById('card-number'),
+  itemText:      document.getElementById('item-text'),
+  cardBack:      document.getElementById('card-back'),
+  backSingle:    document.getElementById('back-single'),
+  backDual:      document.getElementById('back-dual'),
+  backImpuesto:  document.getElementById('back-impuesto'),
   backCategoria: document.getElementById('back-categoria'),
-  backLabel: document.getElementById('back-label'),
+  backLabel:     document.getElementById('back-label'),
   backCornerRight: document.getElementById('back-corner-right'),
-  btnPrev: document.getElementById('btn-prev'),
-  btnNext: document.getElementById('btn-next'),
-  btnFlip: document.getElementById('btn-flip'),
-  btnShuffle: document.getElementById('btn-shuffle'),
-  totalCount: document.getElementById('total-count'),
-  statsGrid: document.getElementById('stats-grid')
+  dualDreiCat:   document.getElementById('dual-drei-cat'),
+  dualIibbCat:   document.getElementById('dual-iibb-cat'),
+  btnPrev:       document.getElementById('btn-prev'),
+  btnNext:       document.getElementById('btn-next'),
+  btnFlip:       document.getElementById('btn-flip'),
+  btnShuffle:    document.getElementById('btn-shuffle'),
+  totalCount:    document.getElementById('total-count'),
+  statsGrid:     document.getElementById('stats-grid')
 };
 
 function render() {
   try {
     const card = deck[index];
     if (!card) return;
-    const color = (COLORS[card.impuesto] && COLORS[card.impuesto][card.categoria]) || { bg: "#f4e4c1", accent: "#1a1612", label: card.categoria };
 
     els.counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(deck.length).padStart(2, '0')}`;
     els.progress.style.width = `${((index + 1) / deck.length) * 100}%`;
     els.cardNumber.textContent = `N° ${String(index + 1).padStart(3, '0')}`;
     els.itemText.textContent = card.item;
-    els.backImpuesto.textContent = card.impuesto;
-    els.backCategoria.textContent = card.categoria;
-    els.backLabel.textContent = color.label;
-    els.backCornerRight.textContent = card.impuesto === 'DREI' ? 'DREI' : 'IIBB';
-
-    els.cardBack.style.background = `linear-gradient(135deg, ${color.bg} 0%, ${color.accent} 200%)`;
-    els.cardBack.style.color = color.accent;
-
     els.btnFlip.textContent = flipped ? 'Ocultar' : 'Revelar';
     els.cardInner.classList.toggle('flipped', flipped);
+
+    if (card.dual) {
+      // Tarjeta dual: muestra categoría en DREI e IIBB
+      els.backSingle.style.display = 'none';
+      els.backDual.style.display = 'flex';
+
+      els.dualDreiCat.textContent = card.drei;
+      els.dualIibbCat.textContent = card.iibb;
+      els.backCornerRight.textContent = 'DREI · IIBB';
+      els.backLabel.textContent = 'Aparece en ambos impuestos';
+
+      els.cardBack.style.background = 'linear-gradient(160deg, #e2d0b4 0%, #8fa9c4 100%)';
+      els.cardBack.style.color = '#1a1612';
+    } else {
+      // Tarjeta simple
+      els.backSingle.style.display = 'flex';
+      els.backDual.style.display = 'none';
+
+      const color = (COLORS[card.impuesto] && COLORS[card.impuesto][card.categoria])
+        || { bg: "#f4e4c1", accent: "#1a1612", label: card.categoria };
+
+      els.backImpuesto.textContent = card.impuesto;
+      els.backCategoria.textContent = card.categoria;
+      els.backLabel.textContent = color.label;
+      els.backCornerRight.textContent = card.impuesto === 'DREI' ? 'DREI' : 'IIBB';
+
+      els.cardBack.style.background = `linear-gradient(135deg, ${color.bg} 0%, ${color.accent} 200%)`;
+      els.cardBack.style.color = color.accent;
+    }
   } catch (err) {
     document.body.innerHTML = '<pre style="color:#f4e4c1;padding:2rem;font-size:14px;">Error: ' + err.message + '\n\n' + err.stack + '</pre>';
   }
@@ -603,8 +729,15 @@ function reshuffle() {
 function renderStats() {
   const byCategory = {};
   CARDS.forEach((c) => {
-    const key = `${c.impuesto} - ${c.categoria}`;
-    byCategory[key] = (byCategory[key] || 0) + 1;
+    if (c.dual) {
+      const key = c.drei === c.iibb
+        ? `DREI + IIBB — ${c.drei}`
+        : `DREI + IIBB — ${c.drei} / ${c.iibb}`;
+      byCategory[key] = (byCategory[key] || 0) + 1;
+    } else {
+      const key = `${c.impuesto} — ${c.categoria}`;
+      byCategory[key] = (byCategory[key] || 0) + 1;
+    }
   });
   els.statsGrid.innerHTML = Object.entries(byCategory).map(([k, v]) =>
     `<div class="stats-row"><span>${k}</span><span style="opacity: 0.6;">${v}</span></div>`
